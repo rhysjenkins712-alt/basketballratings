@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Basketball Referee Feedback</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --background: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .header .logout {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 6px;
+            transition: background 0.2s;
+            cursor: pointer;
+        }
+
+        .header .logout:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-card h3 {
+            font-size: 0.875rem;
+            color: var(--text-light);
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .stat-card .value.success {
+            color: var(--success);
+        }
+
+        .stat-card .value.warning {
+            color: var(--warning);
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .card-header h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .search-box input {
+            padding: 0.5rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.875rem;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .search-box button {
+            padding: 0.5rem 1rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.875rem;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 1rem 1.5rem;
+            text-align: left;
+        }
+
+        th {
+            background: #f8fafc;
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        tr {
+            border-bottom: 1px solid var(--border);
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .rating {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .rating.high {
+            background: rgba(16, 185, 129, 0.1);
+            color: #059669;
+        }
+
+        .rating.medium {
+            background: rgba(245, 158, 11, 0.1);
+            color: #d97706;
+        }
+
+        .rating.low {
+            background: rgba(239, 68, 68, 0.1);
+            color: #dc2626;
+        }
+
+        .date {
+            color: var(--text-light);
+            font-size: 0.875rem;
+        }
+
+        .empty-state {
+            padding: 3rem;
+            text-align: center;
+            color: var(--text-light);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 2rem;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h3 {
+            font-size: 1.25rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-light);
+        }
+
+        .detail-row {
+            margin-bottom: 1rem;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: var(--text-light);
+            font-size: 0.875rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .detail-value {
+            color: var(--text);
+        }
+
+        .ratings-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .rating-detail {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem;
+            background: #f8fafc;
+            border-radius: 6px;
+        }
+
+        .feedback-text {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 6px;
+            white-space: pre-wrap;
+        }
+
+        /* Login Page Styles */
+        .login-container {
+            max-width: 400px;
+            margin: 100px auto;
+            padding: 2rem;
+        }
+
+        .login-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+        }
+
+        .login-card h1 {
+            font-size: 1.5rem;
+            text-align: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .login-card p {
+            color: var(--text-light);
+            text-align: center;
+            font-size: 0.875rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 1rem 2rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            display: none;
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 2px solid var(--danger);
+            color: #991b1b;
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+
+        .back-link a {
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 0.875rem;
+        }
+
+        .config-section {
+            background: #fef3c7;
+            border: 2px solid #f59e0b;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .config-section h3 {
+            color: #92400e;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .config-section p {
+            color: #b45309;
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+        }
+
+        .config-section input {
+            width: 100%;
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+        }
+
+        .config-section button {
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="login-page">
+        <div class="login-container">
+            <div class="config-section" id="firebase-config">
+                <h3>🔧 Firebase Setup Required</h3>
+                <p>Enter your Firebase configuration to access the admin panel.</p>
+                <input type="text" id="firebase-api-key" placeholder="Firebase API Key">
+                <input type="text" id="firebase-project-id" placeholder="Firebase Project ID">
+                <input type="text" id="firebase-storage-bucket" placeholder="Firebase Storage Bucket">
+                <input type="text" id="firebase-messaging-sender-id" placeholder="Firebase Messaging Sender ID">
+                <input type="text" id="firebase-app-id" placeholder="Firebase App ID">
+                <button class="btn btn-primary" onclick="saveFirebaseConfig()">Save & Continue</button>
+            </div>
+
+            <div class="login-card" id="login-card" style="display: none;">
+                <h1>🔐 Admin Login</h1>
+                <p>Basketball Referee Feedback System</p>
+
+                <div class="alert alert-error" id="login-error" style="display: none;">
+                    Invalid credentials. Please try again.
+                </div>
+
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" name="username" required autocomplete="username">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" required autocomplete="current-password">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        Login
+                    </button>
+                </form>
+
+                <div class="back-link">
+                    <a href="firebase.html">← Back to Feedback Form</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Page -->
+    <div id="dashboard-page" style="display: none;">
+        <header class="header">
+            <h1>🏀 Referee Feedback Dashboard</h1>
+            <button class="logout" onclick="logout()">Logout</button>
+        </header>
+
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Feedback</h3>
+                    <div class="value" id="stat-total">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Overall Rating</h3>
+                    <div class="value" id="stat-overall">0/5</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Consistency</h3>
+                    <div class="value" id="stat-consistency">0/5</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Fairness</h3>
+                    <div class="value" id="stat-fairness">0/5</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Communication</h3>
+                    <div class="value" id="stat-communication">0/5</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>All Feedback</h2>
+                    <div class="search-box">
+                        <input type="text" id="search-input" placeholder="Search by referee name or age group...">
+                        <button onclick="searchFeedback()">Search</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Referee</th>
+                                <th>Age Group</th>
+                                <th>Game Date</th>
+                                <th>Overall</th>
+                                <th>Submitted</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="feedback-table">
+                        </tbody>
+                    </table>
+                    <div class="empty-state" id="empty-state">
+                        <p>No feedback submitted yet.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detail Modal -->
+    <div class="modal" id="detail-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Feedback Details</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+    <script>
+        // Firebase configuration
+        let firebaseConfig = {
+            apiKey: "",
+            projectId: "",
+            storageBucket: "",
+            messagingSenderId: "",
+            appId: ""
+        };
+
+        let db;
+        let feedbacks = [];
+        let isLoggedIn = false;
+
+        // Admin credentials (stored in localStorage - change this for production)
+        const ADMIN_CREDENTIALS = {
+            username: 'admin',
+            password: 'refereeadmin2024'
+        };
+
+        // Load saved config and check login status
+        function init() {
+            const savedConfig = localStorage.getItem('firebaseConfig');
+            if (savedConfig) {
+                firebaseConfig = JSON.parse(savedConfig);
+                initializeFirebase();
+            } else {
+                document.getElementById('firebase-config').style.display = 'block';
+                document.getElementById('login-card').style.display = 'none';
+            }
+
+            // Check if already logged in
+            if (localStorage.getItem('adminLoggedIn') === 'true') {
+                showDashboard();
+            }
+        }
+
+        function saveFirebaseConfig() {
+            firebaseConfig = {
+                apiKey: document.getElementById('firebase-api-key').value,
+                projectId: document.getElementById('firebase-project-id').value,
+                storageBucket: document.getElementById('firebase-storage-bucket').value,
+                messagingSenderId: document.getElementById('firebase-messaging-sender-id').value,
+                appId: document.getElementById('firebase-app-id').value
+            };
+
+            if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
+                alert('Please enter at least API Key and Project ID');
+                return;
+            }
+
+            localStorage.setItem('firebaseConfig', JSON.stringify(firebaseConfig));
+            initializeFirebase();
+        }
+
+        function initializeFirebase() {
+            try {
+                firebase.initializeApp(firebaseConfig);
+                db = firebase.firestore();
+                document.getElementById('firebase-config').style.display = 'none';
+                document.getElementById('login-card').style.display = 'block';
+            } catch (e) {
+                console.error('Firebase initialization error:', e);
+            }
+        }
+
+        // Login form submission
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (username === ADMIN_CREDENTIALS.username && password === ADMIN_CREDENTIALS.password) {
+                localStorage.setItem('adminLoggedIn', 'true');
+                showDashboard();
+            } else {
+                document.getElementById('login-error').style.display = 'block';
+            }
+        });
+
+        function logout() {
+            localStorage.removeItem('adminLoggedIn');
+            document.getElementById('login-page').style.display = 'block';
+            document.getElementById('dashboard-page').style.display = 'none';
+        }
+
+        function showDashboard() {
+            document.getElementById('login-page').style.display = 'none';
+            document.getElementById('dashboard-page').style.display = 'block';
+            loadFeedback();
+        }
+
+        function loadFeedback() {
+            if (!db) return;
+
+            db.collection('feedback').orderBy('created_at', 'desc').get()
+                .then((snapshot) => {
+                    feedbacks = [];
+                    snapshot.forEach((doc) => {
+                        const data = doc.data();
+                        data.id = doc.id;
+                        feedbacks.push(data);
+                    });
+                    renderFeedbackTable();
+                    updateStats();
+                })
+                .catch((error) => {
+                    console.error('Error loading feedback:', error);
+                });
+        }
+
+        function renderFeedbackTable() {
+            const tbody = document.getElementById('feedback-table');
+            const emptyState = document.getElementById('empty-state');
+            
+            if (feedbacks.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            tbody.innerHTML = feedbacks.map(feedback => {
+                const overall = (parseInt(feedback.consistency) + parseInt(feedback.fairness) + 
+                               parseInt(feedback.communication) + parseInt(feedback.positioning) + 
+                               parseInt(feedback.game_control)) / 5;
+                
+                const ratingClass = overall >= 4 ? 'high' : overall >= 3 ? 'medium' : 'low';
+                
+                const gameDate = feedback.game_date ? feedback.game_date : 'N/A';
+                const createdDate = feedback.created_at ? new Date(feedback.created_at.seconds * 1000).toLocaleDateString() : 'N/A';
+
+                return `
+                    <tr data-id="${feedback.id}">
+                        <td><strong>${feedback.referee_full_name}</strong></td>
+                        <td>${feedback.age_group}</td>
+                        <td class="date">${gameDate}</td>
+                        <td>
+                            <span class="rating ${ratingClass}">${overall.toFixed(1)}</span>
+                        </td>
+                        <td class="date">${createdDate}</td>
+                        <td>
+                            <button onclick="viewDetails('${feedback.id}')" style="padding: 0.25rem 0.75rem; background: var(--primary); color: white; border: none; border-radius: 4px; cursor: pointer;">View</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function updateStats() {
+            if (feedbacks.length === 0) return;
+
+            const total = feedbacks.length;
+            const avgConsistency = feedbacks.reduce((sum, f) => sum + parseInt(f.consistency), 0) / total;
+            const avgFairness = feedbacks.reduce((sum, f) => sum + parseInt(f.fairness), 0) / total;
+            const avgCommunication = feedbacks.reduce((sum, f) => sum + parseInt(f.communication), 0) / total;
+            const avgOverall = (avgConsistency + avgFairness + avgCommunication) / 3;
+
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-overall').textContent = avgOverall.toFixed(1) + '/5';
+            document.getElementById('stat-consistency').textContent = avgConsistency.toFixed(1) + '/5';
+            document.getElementById('stat-fairness').textContent = avgFairness.toFixed(1) + '/5';
+            document.getElementById('stat-communication').textContent = avgCommunication.toFixed(1) + '/5';
+        }
+
+        function getRatingClass(rating) {
+            if (rating >= 4) return 'high';
+            if (rating >= 3) return 'medium';
+            return 'low';
+        }
+
+        function viewDetails(id) {
+            const feedback = feedbacks.find(f => f.id === id);
+            if (!feedback) return;
+
+            const modal = document.getElementById('detail-modal');
+            const modalBody = document.getElementById('modal-body');
+
+            const overall = (parseInt(feedback.consistency) + parseInt(feedback.fairness) + 
+                           parseInt(feedback.communication) + parseInt(feedback.positioning) + 
+                           parseInt(feedback.game_control)) / 5;
+
+            modalBody.innerHTML = `
+                <div class="detail-row">
+                    <div class="detail-label">Referee Name</div>
+                    <div class="detail-value">${feedback.referee_full_name}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Age Group</div>
+                    <div class="detail-value">${feedback.age_group}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Game Date</div>
+                    <div class="detail-value">${feedback.game_date || 'N/A'}</div>
+                </div>
+                
+                <h4 style="margin: 1.5rem 0 1rem;">Ratings</h4>
+                <div class="ratings-grid">
+                    <div class="rating-detail">
+                        <span>Consistency</span>
+                        <span class="rating ${getRatingClass(feedback.consistency)}">${feedback.consistency}/5</span>
+                    </div>
+                    <div class="rating-detail">
+                        <span>Fairness</span>
+                        <span class="rating ${getRatingClass(feedback.fairness)}">${feedback.fairness}/5</span>
+                    </div>
+                    <div class="rating-detail">
+                        <span>Communication</span>
+                        <span class="rating ${getRatingClass(feedback.communication)}">${feedback.communication}/5</span>
+                    </div>
+                    <div class="rating-detail">
+                        <span>Positioning</span>
+                        <span class="rating ${getRatingClass(feedback.positioning)}">${feedback.positioning}/5</span>
+                    </div>
+                    <div class="rating-detail">
+                        <span>Game Control</span>
+                        <span class="rating ${getRatingClass(feedback.game_control)}">${feedback.game_control}/5</span>
+                    </div>
+                    <div class="rating-detail">
+                        <span><strong>Overall</strong></span>
+                        <span class="rating ${getRatingClass(overall)}"><strong>${overall.toFixed(1)}/5</strong></span>
+                    </div>
+                </div>
+
+                ${feedback.positive_feedback ? `
+                <h4 style="margin: 1.5rem 0 1rem;">What the referee did well</h4>
+                <div class="feedback-text">${feedback.positive_feedback}</div>
+                ` : ''}
+
+                ${feedback.improvement_feedback ? `
+                <h4 style="margin: 1.5rem 0 1rem;">Areas for improvement</h4>
+                <div class="feedback-text">${feedback.improvement_feedback}</div>
+                ` : ''}
+            `;
+
+            modal.classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('detail-modal').classList.remove('show');
+        }
+
+        function searchFeedback() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            const rows = document.querySelectorAll('#feedback-table tr');
+            
+            rows.forEach(row => {
+                const referee = row.querySelector('td:first-child').textContent.toLowerCase();
+                const ageGroup = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
+                
+                if (referee.includes(query) || ageGroup.includes(query)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('detail-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Search on Enter key
+        document.getElementById('search-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchFeedback();
+            }
+        });
+
+        // Initialize on load
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>

@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Basketball Referee Feedback</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --background: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+            padding: 2rem 1rem;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card h2 .icon {
+            width: 24px;
+            height: 24px;
+            background: var(--primary);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+        }
+
+        label .required {
+            color: var(--danger);
+        }
+
+        input[type="text"],
+        input[type="date"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        @media (max-width: 640px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .rating-group {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.5rem;
+        }
+
+        .rating-item {
+            text-align: center;
+        }
+
+        .rating-item input {
+            display: none;
+        }
+
+        .rating-item label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0.75rem 0.5rem;
+            background: var(--background);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 0;
+        }
+
+        .rating-item label:hover {
+            border-color: var(--primary);
+            background: rgba(37, 99, 235, 0.05);
+        }
+
+        .rating-item input:checked + label {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: white;
+        }
+
+        .rating-item .score {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .rating-item .label {
+            font-size: 0.75rem;
+            margin-top: 0.25rem;
+        }
+
+        .rating-label {
+            font-size: 0.875rem;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 1rem 2rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-primary:disabled {
+            background: var(--secondary);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            display: none;
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            border: 2px solid var(--success);
+            color: #065f46;
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 2px solid var(--danger);
+            color: #991b1b;
+        }
+
+        .disclaimer {
+            background: #fffbeb;
+            border: 2px solid var(--warning);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .disclaimer h3 {
+            color: #92400e;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .disclaimer p {
+            color: #b45309;
+            font-size: 0.875rem;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Firebase config section */
+        .config-section {
+            background: #f0fdf4;
+            border: 2px solid #22c55e;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .config-section h3 {
+            color: #166534;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .config-section p {
+            color: #15803d;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .config-section input {
+            margin-bottom: 0.5rem;
+        }
+
+        .config-saved {
+            display: none;
+            color: #15803d;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>🏀 Basketball Referee Feedback</h1>
+        <p>Help improve officiating by providing anonymous feedback</p>
+    </header>
+
+    <div class="container">
+        <!-- Firebase Configuration (shown only when not configured) -->
+        <div id="firebase-config" class="config-section" style="display: none;">
+            <h3>🔧 Firebase Setup Required</h3>
+            <p>Enter your Firebase configuration to enable the feedback form.</p>
+            <input type="text" id="firebase-api-key" placeholder="Firebase API Key">
+            <input type="text" id="firebase-project-id" placeholder="Firebase Project ID">
+            <input type="text" id="firebase-storage-bucket" placeholder="Firebase Storage Bucket">
+            <input type="text" id="firebase-messaging-sender-id" placeholder="Firebase Messaging Sender ID">
+            <input type="text" id="firebase-app-id" placeholder="Firebase App ID">
+            <button class="btn btn-primary" onclick="saveFirebaseConfig()">Save Configuration</button>
+            <p class="config-saved" id="config-saved">✓ Configuration saved!</p>
+        </div>
+
+        <div id="alert-success" class="alert alert-success">
+            <strong>Thank you!</strong> Your feedback has been submitted successfully.
+        </div>
+
+        <div id="alert-error" class="alert alert-error">
+            <strong>Error!</strong> <span id="error-message"></span>
+        </div>
+
+        <div class="disclaimer">
+            <h3>🔒 Privacy Notice</h3>
+            <p>Your feedback is <strong>anonymous to the public</strong>. However, authorized administrators can view your submitted feedback along with the referee name and game details. This helps track feedback to specific games while maintaining transparency.</p>
+        </div>
+
+        <form id="feedback-form">
+            <div class="card">
+                <h2><span class="icon">1</span> Game Information</h2>
+                <p style="color: var(--text-light); margin-bottom: 1.5rem; font-size: 0.875rem;">
+                    Please provide details about the game to help identify which referee and game you're providing feedback for.
+                </p>
+
+                <div class="form-group">
+                    <label for="referee_name">Referee's Full Name <span class="required">*</span></label>
+                    <input type="text" id="referee_name" name="referee_name" required 
+                           placeholder="Enter the referee's full name" autocomplete="name">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="age_group">Age Group <span class="required">*</span></label>
+                        <select id="age_group" name="age_group" required>
+                            <option value="">Select age group</option>
+                            <option value="U8">Under 8 (U8)</option>
+                            <option value="U10">Under 10 (U10)</option>
+                            <option value="U12">Under 12 (U12)</option>
+                            <option value="U14">Under 14 (U14)</option>
+                            <option value="U16">Under 16 (U16)</option>
+                            <option value="U18">Under 18 (U18)</option>
+                            <option value="U20">Under 20 (U20)</option>
+                            <option value="Seniors">Seniors</option>
+                            <option value="Open">Open/Adult</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="game_date">Game Date <span class="required">*</span></label>
+                        <input type="date" id="game_date" name="game_date" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2><span class="icon">2</span> Rate the Referee</h2>
+                <p style="color: var(--text-light); margin-bottom: 1.5rem; font-size: 0.875rem;">
+                    Rate the referee on each factor from 1 (Poor) to 5 (Excellent).
+                </p>
+
+                <div class="form-group">
+                    <label>Consistency <span class="required">*</span></label>
+                    <p class="rating-label">How consistent were the calls throughout the game?</p>
+                    <div class="rating-group">
+                        <div class="rating-item">
+                            <input type="radio" id="consistency_1" name="consistency" value="1" required>
+                            <label for="consistency_1">
+                                <span class="score">1</span>
+                                <span class="label">Poor</span>
+                            </label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="consistency_2" name="consistency" value="2">
+                            <label for="consistency_2">
+                                <span class="score">2</span>
+                                <span class="label">Fair</span>
+                            </label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="consistency_3" name="consistency" value="3">
+                            <label for="consistency_3">
+                                <span class="score">3</span>
+                                <span class="label">Good</span>
+                            </label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="consistency_4" name="consistency" value="4">
+                            <label for="consistency_4">
+                                <span class="score">4</span>
+                                <span class="label">Very Good</span>
+                            </label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="consistency_5" name="consistency" value="5">
+                            <label for="consistency_5">
+                                <span class="score">5</span>
+                                <span class="label">Excellent</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Fairness <span class="required">*</span></label>
+                    <p class="rating-label">How fair and unbiased were the decisions?</p>
+                    <div class="rating-group">
+                        <div class="rating-item">
+                            <input type="radio" id="fairness_1" name="fairness" value="1" required>
+                            <label for="fairness_1">
+                                <span class="score">1</span>
+                                <span class="label">Poor</span>
+                            </label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="fairness_2" name="fairness" value="2">
+                            <label for="fairness_2">
+                                <span class="score">2</span>
+                                <span class="label">Fair</span>
+                            </label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="fairness_3" name="fairness" value="3">
+                            <label for="fairness_3">
+                                <span class="score">3</span>
+                                <span class="label">Good</span>
+                            </label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="fairness_4" name="fairness" value="4">
+                            <label for="fairness_4">
+                                <span class="score">4</span>
+                                <span class="label">Very Good</span>
+                            </label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="fairness_5" name="fairness" value="5">
+                            <label for="fairness_5">
+                                <span class="score">5</span>
+                                <span class="label">Excellent</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Communication <span class="required">*</span></label>
+                    <p class="rating-label">How well did the referee communicate with players and coaches?</p>
+                    <div class="rating-group">
+                        <div class="rating-item">
+                            <input type="radio" id="communication_1" name="communication" value="1" required>
+                            <label for="communication_1">
+                                <span class="score">1</span>
+                                <span class="label">Poor</span>
+                            </label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="communication_2" name="communication" value="2">
+                            <label for="communication_2">
+                                <span class="score">2</span>
+                                <span class="label">Fair</span>
+                            </label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="communication_3" name="communication" value="3">
+                            <label for="communication_3">
+                                <span class="score">3</span>
+                                <span class="label">Good</span>
+                            </label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="communication_4" name="communication" value="4">
+                            <label for="communication_4">
+                                <span class="score">4</span>
+                                <span class="label">Very Good</span>
+                            </label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="communication_5" name="communication" value="5">
+                            <label for="communication_5">
+                                <span class="score">5</span>
+                                <span class="label">Excellent</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Positioning <span class="required">*</span></label>
+                    <p class="rating-label">How good was the referee's positioning on the court?</p>
+                    <div class="rating-group">
+                        <div class="rating-item">
+                            <input type="radio" id="positioning_1" name="positioning" value="1" required>
+                            <label for="positioning_1">
+                                <span class="score">1</span>
+                                <span class="label">Poor</span>
+                            </label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="positioning_2" name="positioning" value="2">
+                            <label for="positioning_2">
+                                <span class="score">2</span>
+                                <span class="label">Fair</span>
+                            </label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="positioning_3" name="positioning" value="3">
+                            <label for="positioning_3">
+                                <span class="score">3</span>
+                                <span class="label">Good</span>
+                            </label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="positioning_4" name="positioning" value="4">
+                            <label for="positioning_4">
+                                <span class="score">4</span>
+                                <span class="label">Very Good</span>
+                            </label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="positioning_5" name="positioning" value="5">
+                            <label for="positioning_5">
+                                <span class="score">5</span>
+                                <span class="label">Excellent</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Game Control <span class="required">*</span></label>
+                    <p class="rating-label">How well did the referee manage the game flow and handle situations?</p>
+                    <div class="rating-group">
+                        <div class="rating-item">
+                            <input type="radio" id="game_control_1" name="game_control" value="1" required>
+                            <label for="game_control_1">
+                                <span class="score">1</span>
+                                <span class="label">Poor</span>
+                            </label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="game_control_2" name="game_control" value="2">
+                            <label for="game_control_2">
+                                <span class="score">2</span>
+                                <span class="label">Fair</span>
+                            </label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="game_control_3" name="game_control" value="3">
+                            <label for="game_control_3">
+                                <span class="score">3</span>
+                                <span class="label">Good</span>
+                            </label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="game_control_4" name="game_control" value="4">
+                            <label for="game_control_4">
+                                <span class="score">4</span>
+                                <span class="label">Very Good</span>
+                            </label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="game_control_5" name="game_control" value="5">
+                            <label for="game_control_5">
+                                <span class="score">5</span>
+                                <span class="label">Excellent</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2><span class="icon">3</span> Additional Comments</h2>
+                <p style="color: var(--text-light); margin-bottom: 1.5rem; font-size: 0.875rem;">
+                    Optional: Provide additional feedback to help the referee improve.
+                </p>
+
+                <div class="form-group">
+                    <label for="positive_feedback">What did the referee do well?</label>
+                    <textarea id="positive_feedback" name="positive_feedback" 
+                              placeholder="Share specific things the referee did well..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="improvement_feedback">Areas for Improvement</label>
+                    <textarea id="improvement_feedback" name="improvement_feedback" 
+                              placeholder="Suggest areas where the referee could improve..."></textarea>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="submit-btn">
+                Submit Feedback
+            </button>
+        </form>
+
+        <div class="admin-link" style="text-align: center; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border);">
+            <a href="admin.html" style="color: var(--text-light); text-decoration: none; font-size: 0.875rem;">Admin Login</a>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+    <script>
+        // Firebase configuration - Replace with your own config
+        // Get this from Firebase Console > Project Settings > General > Your apps
+        let firebaseConfig = {
+            apiKey: "",
+            projectId: "",
+            storageBucket: "",
+            messagingSenderId: "",
+            appId: ""
+        };
+
+        let db;
+        let isConfigured = false;
+
+        // Load saved config from localStorage
+        function loadConfig() {
+            const savedConfig = localStorage.getItem('firebaseConfig');
+            if (savedConfig) {
+                firebaseConfig = JSON.parse(savedConfig);
+                initializeFirebase();
+            } else {
+                document.getElementById('firebase-config').style.display = 'block';
+                document.getElementById('feedback-form').style.display = 'none';
+            }
+        }
+
+        // Save Firebase config
+        function saveFirebaseConfig() {
+            firebaseConfig = {
+                apiKey: document.getElementById('firebase-api-key').value,
+                projectId: document.getElementById('firebase-project-id').value,
+                storageBucket: document.getElementById('firebase-storage-bucket').value,
+                messagingSenderId: document.getElementById('firebase-messaging-sender-id').value,
+                appId: document.getElementById('firebase-app-id').value
+            };
+
+            if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
+                alert('Please enter at least API Key and Project ID');
+                return;
+            }
+
+            localStorage.setItem('firebaseConfig', JSON.stringify(firebaseConfig));
+            document.getElementById('config-saved').style.display = 'block';
+            initializeFirebase();
+        }
+
+        // Initialize Firebase
+        function initializeFirebase() {
+            try {
+                firebase.initializeApp(firebaseConfig);
+                db = firebase.firestore();
+                isConfigured = true;
+                document.getElementById('firebase-config').style.display = 'none';
+                document.getElementById('feedback-form').style.display = 'block';
+            } catch (e) {
+                console.error('Firebase initialization error:', e);
+            }
+        }
+
+        // Set default date to today
+        document.getElementById('game_date').valueAsDate = new Date();
+
+        // Form submission
+        document.getElementById('feedback-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            if (!isConfigured) {
+                alert('Please configure Firebase first');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submit-btn');
+            const alertSuccess = document.getElementById('alert-success');
+            const alertError = document.getElementById('alert-error');
+            const errorMessage = document.getElementById('error-message');
+
+            // Hide alerts
+            alertSuccess.style.display = 'none';
+            alertError.style.display = 'none';
+
+            // Get form data
+            const formData = {
+                referee_full_name: document.getElementById('referee_name').value,
+                age_group: document.getElementById('age_group').value,
+                game_date: document.getElementById('game_date').value,
+                consistency: document.querySelector('input[name="consistency"]:checked')?.value,
+                fairness: document.querySelector('input[name="fairness"]:checked')?.value,
+                communication: document.querySelector('input[name="communication"]:checked')?.value,
+                positioning: document.querySelector('input[name="positioning"]:checked')?.value,
+                game_control: document.querySelector('input[name="game_control"]:checked')?.value,
+                positive_feedback: document.getElementById('positive_feedback').value,
+                improvement_feedback: document.getElementById('improvement_feedback').value,
+                created_at: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            // Validate ratings
+            if (!formData.consistency || !formData.fairness || !formData.communication || 
+                !formData.positioning || !formData.game_control) {
+                alertError.style.display = 'block';
+                errorMessage.textContent = 'Please rate the referee on all factors.';
+                return;
+            }
+
+            // Disable button and show loading
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="loading"></span> Submitting...';
+
+            try {
+                await db.collection('feedback').add(formData);
+                
+                alertSuccess.style.display = 'block';
+                document.getElementById('feedback-form').reset();
+                document.getElementById('game_date').valueAsDate = new Date();
+            } catch (error) {
+                console.error('Error submitting feedback:', error);
+                alertError.style.display = 'block';
+                errorMessage.textContent = 'Failed to submit feedback. Please check your Firebase configuration.';
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = 'Submit Feedback';
+            }
+        });
+
+        // Initialize on load
+        window.addEventListener('load', loadConfig);
+    </script>
+</body>
+</html>
